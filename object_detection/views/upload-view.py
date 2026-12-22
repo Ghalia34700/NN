@@ -1,29 +1,25 @@
-<!DOCTYPE html>
-<html lang="en">
+from django.shortcuts import render, redirect
 
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cat or Dog?</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 32rem; margin: 3rem auto; padding: 0 1rem; color: #222; }
-    form { border: 2px dashed #bbb; border-radius: 8px; padding: 1.5rem; }
-    input { display: block; max-width: 100%; margin-bottom: 1rem; }
-    button { padding: 0.6rem 1.2rem; border: 0; border-radius: 6px; background: #2457c5; color: #fff; font-size: 1rem; cursor: pointer; }
-  </style>
-</head>
+from ..ml.classifier import classify_image
+from ..models.prediction import Prediction
 
-<body>
-  <h1>Cat or Dog?</h1>
-  <p>Upload a photo and a neural network will tell you whether it shows a cat or a dog.</p>
 
-  <form method="post" enctype="multipart/form-data">
-    {# Adds a hidden security token. Django rejects the form without it. #}
-    {% csrf_token %}
-    <label for="image">Choose a photo</label>
-    <input type="file" id="image" name="image" accept="image/*" required>
-    <button type="submit">Classify photo</button>
-  </form>
-</body>
+def upload_view(request):
+    if request.method == "POST" and request.FILES.get("image"):
+        # save the brain needs the photo to exist as a file on disk.
+        prediction = Prediction(image=request.FILES["image"])
+        prediction.save()
 
-</html>
+        # ask the brain.
+        label, confidence = classify_image(prediction.image.path)
+
+        # put the answer into the same row and save again.
+        prediction.label = label
+        prediction.confidence = confidence
+        prediction.save()
+
+        # go to the result page for this row.
+        return redirect("result", pk=prediction.pk)
+
+    # No photo yet: show the empty form.
+    return render(request, "object_detection/upload.html")
