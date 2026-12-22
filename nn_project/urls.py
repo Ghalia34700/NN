@@ -16,7 +16,11 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
+from object_detection.views import upload_view, result_view
+
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path("", include("object_detection.urls")),
+
 ]
