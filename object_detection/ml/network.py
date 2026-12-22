@@ -16,7 +16,7 @@ def build_cnn(input_shape = (128,128,3) ):
         layers. Flatten(),
 
         layers. Dense(128, activation='relu'),
-        layers. Dense(10, activation='sigmoid'),
+        layers. Dense(1, activation='sigmoid'),
 
     ])
     return model

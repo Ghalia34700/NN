@@ -7,8 +7,8 @@ class Prediction(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     @property
-        def confidence_percent(self):
+    def confidence_percent(self):
         return round(self.confidence * 100) # %
 
-    def str_(self):
+    def __str__(self):
         return f"{self.label} ({self.confidence_percent}%)"
